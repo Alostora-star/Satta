@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>جمعية مكاتب السياحة والسفر في سورية</title>
+<style>
+:root{
+  --navy:#0f1512;--ocean:#157a42;--sky:#3fbf73;--sun:#2fae60;--sun2:#6fd397;
+  --bg:#f5f7f3;--ink:#17201b;--muted:#5d6b62;--ok:#2f9e5b;--red:#d93f35;--mint:#e3f2e8;
+  --blue:#2563eb;--blue2:#dbe7ff;--star:#e3a92b;
+  --r:18px;--sh:0 8px 26px rgba(15,21,18,.10)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Tahoma,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;overflow-x:hidden}
+a{color:inherit}
+/* header */
+header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.93);backdrop-filter:blur(12px);border-bottom:1px solid #e6edf0;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header img{height:46px;display:block;transition:transform .4s}
+header img:hover{transform:scale(1.06) rotate(-1deg)}
+nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+nav a.link{padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--navy);font-size:.92rem;transition:.25s;position:relative}
+nav a.link:hover{background:var(--mint)}
+nav a.link.on{background:var(--navy);color:#fff}
+nav a.link.req{color:var(--blue);font-weight:bold}nav a.link.req:hover{background:var(--blue2)}nav a.link.req.on{background:var(--blue);color:#fff}
+button.blue{background:linear-gradient(90deg,#1d4ed8,#3b82f6)}button.blue:hover{box-shadow:0 8px 18px rgba(37,99,235,.35)}
+.reqcard{border-inline-start:5px solid var(--blue)}
+.dot{background:var(--blue);color:#fff;border-radius:999px;font-size:.72rem;padding:0 7px;margin-inline-start:5px;animation:pulse 1.6s infinite}
+/* buttons */
+button,.btn{font:inherit;background:linear-gradient(90deg,var(--ocean),var(--sky));color:#fff;border:0;border-radius:999px;padding:9px 20px;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+button::after,.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg)}
+button:hover::after,.btn:hover::after{animation:sweep .7s}
+@keyframes sweep{to{left:130%}}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(21,122,66,.35)}
+button:active,.btn:active{transform:scale(.96)}
+button.sec,.btn.sec{background:#e8eef1;color:var(--navy)}
+button.sec:hover,.btn.sec:hover{box-shadow:none;background:#dbe5ea}
+button.red{background:var(--red)}
+button.wa{background:#1fa855}
+button.sun,.btn.sun{background:linear-gradient(90deg,#16a34a,#4ade80);color:#06210f;font-weight:bold}
+button.big,.btn.big{padding:13px 32px;font-size:1.05rem}
+button.ghost,.btn.ghost{background:transparent;border:2px solid #fff;color:#fff}
+button:disabled{opacity:.6;pointer-events:none}
+main{max-width:1080px;margin:22px auto;padding:0 16px;min-height:60vh}
+/* animation */
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(6deg)}}
+@keyframes bgmove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-160px)}}
+@keyframes fly{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+.reveal{animation:up .6s both;animation-delay:calc(var(--i,0)*80ms)}
+.sr{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}
+.sr.in{opacity:1;transform:none}
+/* cards */
+.card{background:#fff;border-radius:var(--r);padding:20px;margin-bottom:18px;box-shadow:var(--sh)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+/* تذكرة سفر */
+.course{padding:0;display:flex;flex-direction:column;transition:transform .25s ease-out,box-shadow .3s;position:relative;background:#fff;border-radius:var(--r);box-shadow:var(--sh);transform-style:preserve-3d;overflow:visible}
+.course:hover{box-shadow:0 18px 38px rgba(15,21,18,.2)}
+.course .pic{height:170px;border-radius:var(--r) var(--r) 0 0;background:linear-gradient(135deg,var(--navy),var(--ocean));overflow:hidden;position:relative}
+.course .pic::after{content:"✈";position:absolute;font-size:90px;color:#fff;opacity:.12;inset-inline-end:10px;bottom:-10px;transform:rotate(-20deg)}
+.course .pic img{width:100%;height:100%;object-fit:cover;transition:transform .7s;position:relative;z-index:1}
+.course:hover .pic img{transform:scale(1.08)}
+.course .price{position:absolute;z-index:2;top:12px;inset-inline-start:12px;background:#0f1512;color:#fff;font-weight:bold;border-radius:999px;padding:3px 14px;font-size:.9rem;box-shadow:0 4px 10px #0003}
+.course .price.free{background:var(--ok);color:#fff}
+.perf{position:relative;height:0;border-top:2px dashed #d5dfe5;margin:0 22px}
+.perf::before,.perf::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg)}
+.perf::before{right:-34px}.perf::after{left:-34px}
+.course .body{padding:14px 20px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.course h3{margin:0;color:var(--navy)}
+.meta{color:var(--muted);font-size:.92rem}
+.stars{color:var(--star);letter-spacing:1px}
+.course .act{margin-top:auto;padding-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{border-radius:999px;padding:3px 13px;font-size:.85rem;background:var(--mint);color:var(--ocean);font-weight:bold}
+.tag.wait{background:var(--blue2);color:var(--blue)}.tag.no{background:#fde4e1;color:var(--red)}.tag.ok{background:#e0f5e8;color:var(--ok)}
+/* forms */
+label{display:block;margin:12px 0 5px;font-weight:bold;font-size:.93rem;color:var(--navy)}
+input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid #cfdbe1;border-radius:12px;background:#fff;transition:border .2s,box-shadow .2s}
+input:focus,textarea:focus{outline:0;border-color:var(--ocean);box-shadow:0 0 0 4px rgba(63,191,115,.25)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ocean)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media(max-width:620px){.row{grid-template-columns:1fr}}
+.err{color:var(--red);margin:10px 0;font-weight:bold}.ok-t{color:var(--ok);margin:10px 0;font-weight:bold}
+h2{color:var(--navy);margin:6px 0 14px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{border-bottom:1px solid #e6edf0;padding:8px 10px;text-align:right;vertical-align:top}
+th{background:var(--mint);color:var(--ocean);position:sticky;top:0}
+tr:hover td{background:#fafdfe}
+.scroll{overflow-x:auto;border-radius:12px}
+/* hero */
+.hero{margin:-22px calc(50% - 50vw) 30px;padding:80px 20px 150px;background:linear-gradient(120deg,#0a0f0c,#0f3d27,#1b8a4b,#0a0f0c);background-size:300% 300%;animation:bgmove 14s ease infinite;color:#fff;position:relative;overflow:hidden;text-align:center}
+.hero h1{font-size:clamp(1.8rem,5.2vw,3.1rem);margin:0;padding:6px 0;line-height:1.35;animation:up .8s both;position:relative;z-index:3}
+.hero h1 b{color:#6fd397}
+.hero p{max-width:620px;margin:0 auto 26px;opacity:.92;font-size:1.1rem;animation:up .8s .15s both;position:relative;z-index:3}
+.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:up .8s .3s both;position:relative;z-index:3}
+.cloud{position:absolute;background:#fff;opacity:.1;border-radius:999px;animation:drift 20s linear infinite alternate}
+.cloud.c1{width:220px;height:54px;top:16%;inset-inline-start:6%}
+.cloud.c2{width:150px;height:40px;top:58%;inset-inline-start:72%;animation-duration:26s}
+.cloud.c3{width:280px;height:64px;top:30%;inset-inline-start:40%;animation-duration:32s}
+.ttl{position:relative;max-width:900px;margin:0 auto 12px;overflow:hidden;border-radius:20px}
+.plane{position:absolute;inset:0;pointer-events:none;z-index:1}
+.plane .fl{position:absolute;top:0;left:0;font-size:38px;opacity:.55;offset-path:path("M -50 110 C 150 0, 380 150, 560 60 S 820 10, 960 90");offset-rotate:auto 90deg;animation:fly 13s linear infinite;filter:drop-shadow(0 6px 8px #0006)}
+.bob{position:absolute;font-size:2.2rem;animation:float 5s ease-in-out infinite;opacity:.85;z-index:1}
+.waves{position:absolute;bottom:-1px;left:0;width:200%;height:110px;animation:waveMove 12s linear infinite;z-index:2}
+.waves.w2{animation-duration:20s;opacity:.55;height:130px;animation-direction:reverse}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin:0 0 34px}
+.feat .card{text-align:center;transition:transform .3s,box-shadow .3s;border-top:4px solid var(--sky)}
+.feat .card:nth-child(2){border-top-color:#0f1512}.feat .card:nth-child(3){border-top-color:var(--sun2)}
+.feat .card:hover{transform:translateY(-8px) rotate(-.6deg);box-shadow:0 16px 34px rgba(15,21,18,.16)}
+.feat .ic{font-size:2.4rem;display:inline-block;animation:float 4.5s ease-in-out infinite}
+.feat .card:nth-child(2) .ic{animation-delay:.7s}.feat .card:nth-child(3) .ic{animation-delay:1.4s}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-bottom:20px}
+.steps div{background:#fff;border-radius:var(--r);padding:18px;box-shadow:var(--sh);position:relative;counter-increment:s;transition:transform .3s}
+.steps div:hover{transform:translateY(-5px)}
+.steps div::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#6fd397);color:#06210f;font-weight:bold;margin-bottom:8px}
+/* stats */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+.tile{background:#fff;border-radius:var(--r);padding:16px;box-shadow:var(--sh);text-align:center;animation:pop .6s both;animation-delay:calc(var(--i,0)*70ms);position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;inset-inline:0;top:0;height:4px;background:var(--c,var(--sky))}
+.tile b{display:block;font-size:2rem;color:var(--navy);line-height:1.2}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:.9rem}
+.bar span.l{width:110px;flex:none}
+.bar .t{flex:1;background:#eaf1f4;border-radius:999px;height:14px;overflow:hidden}
+.bar .t i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--ocean),var(--sky));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.cols{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.78rem;height:100%}
+.cols i{display:block;width:100%;max-width:46px;border-radius:10px 10px 0 0;background:linear-gradient(180deg,#16a34a,#6fd397);height:0;transition:height 1.1s cubic-bezier(.2,.8,.2,1)}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(8,14,11,.6);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:50;padding:14px;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.modal{background:#fff;border-radius:24px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:22px;animation:pop .35s both}
+.pay{background:var(--mint);border-radius:14px;padding:14px;margin:10px 0}
+.pay b.num{font-size:1.4rem;letter-spacing:1px;direction:ltr;display:inline-block}
+.pay img{max-width:170px;border-radius:12px;display:block;margin:8px auto}
+.pr{display:flex;gap:14px;flex-wrap:wrap}
+.pr img.th{width:90px;height:90px;object-fit:cover;border-radius:12px;cursor:zoom-in}
+details summary{cursor:pointer;color:var(--ocean);font-weight:bold}
+.starpick{display:flex;gap:6px;justify-content:center;font-size:2.2rem;direction:ltr}
+.starpick span{cursor:pointer;color:#cfd8de;transition:transform .15s,color .15s}
+.starpick span.on{color:var(--star)}.starpick span:hover{transform:scale(1.25)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 26px;border-radius:999px;z-index:80;animation:up .4s,fade .4s 3s reverse forwards;box-shadow:0 10px 26px #0005}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:90;animation:fall 2.4s ease-in forwards;border-radius:2px}
+footer .credit{display:inline-block;margin-top:6px;padding:3px 16px;border-radius:999px;background:#0f1512;color:#fff;font-size:.82rem}
+footer{text-align:center;color:var(--muted);padding:26px;font-size:.85rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.sr{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <a href="#/home"><img src="/logo.jpg" alt="SATTA"></a>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<footer>© جمعية مكاتب السياحة والسفر في سورية · <a href="/verify.html">التحقق من شهادة</a><br><span class="credit">تنفيذ: <b>مناف العامري</b></span></footer>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+let me=null, pending=0, editing=null, settings={};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(url,opt={}){
+  if(opt.body&&!(opt.body instanceof FormData)){opt.headers={'Content-Type':'application/json'};opt.body=JSON.stringify(opt.body)}
+  const r=await fetch(url,opt);let d={};try{d=await r.json()}catch{}
+  if(!r.ok)throw new Error(d.error||'حدث خطأ');return d;
+}
+const fd=f=>Object.fromEntries(new FormData(f));
+function fmtDate(s){if(!s)return 'سيُعلن لاحقًا';const d=new Date(s);return isNaN(d)?s:d.toLocaleString('ar-SY-u-nu-latn',{dateStyle:'full',timeStyle:'short'})}
+const busy=(b,on)=>{b.disabled=on};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function confetti(){const cs=['#16a34a','#6fd397','#0f1512','#e3a92b','#2f9e5b'];for(let i=0;i<46;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=cs[i%5];e.style.animationDelay=Math.random()*.5+'s';e.style.animationDuration=1.8+Math.random()*1.4+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),4200)}}
+const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
+function utc(s){return fmtDate(String(s).replace(' ','T')+'Z')}
+
+async function refreshMe(){const r=await api('/api/me');me=r.user;pending=r.pending||0;nav()}
+async function init(){await refreshMe();route()}
+function nav(){
+  const h=location.hash||'#/';const a=(p,t,x='')=>`<a class="link ${h===p?'on':''}" href="${p}">${t}${x}</a>`;
+  $('#nav').innerHTML=!me?a('#/home','الرئيسية')+'<a class="btn sec" href="#/login">دخول</a><a class="btn sun" href="#/register">إنشاء حساب</a>':
+  a('#/home','الرئيسية')+a('#/','الدورات')+
+  (me.role==='admin'?a('#/admin','إدارة الدورات')+a('#/payments','الطلبات',pending?`<span class="dot">${pending}</span>`:'').replace('class="link','class="link req')+a('#/members','الأعضاء')+a('#/stats','إحصائيات')+a('#/logs','السجل')+a('#/settings','الإعدادات'):a('#/profile','بياناتي'))+
+  '<button class="sec" onclick="logout()">خروج</button>';
+}
+async function logout(){await api('/api/logout',{method:'POST'});me=null;location.hash='#/home';nav();route()}
+window.onhashchange=()=>{nav();route();scrollTo(0,0)};
+
+function route(){
+  const h=location.hash||'#/';
+  if(h==='#/home')return home();
+  if(!me&&h!=='#/register')return h==='#/login'?login():home();
+  if(h==='#/register')return register();
+  if(h==='#/login')return login();
+  if(h==='#/profile')return profile();
+  if(me&&me.role==='admin'){
+    if(h==='#/admin')return admin();
+    if(h==='#/payments')return payments();
+    if(h==='#/members')return members();
+    if(h==='#/settings')return settingsPage();
+    if(h==='#/stats')return stats();
+    if(h==='#/logs')return logs();
+    if(h.startsWith('#/registrants/'))return registrants(h.split('/')[2]);
+  }
+  courses();
+}
+function observe(){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+  document.querySelectorAll('.sr').forEach(el=>io.observe(el));
+}
+function tilt(){
+  if(matchMedia('(hover:none)').matches)return;
+  document.querySelectorAll('.course').forEach(c=>{
+    c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*7}deg) rotateX(${-y*7}deg) translateY(-6px)`};
+    c.onmouseleave=()=>c.style.transform='';
+  });
+}
+
+// ---------- الرئيسية ----------
+const WAVE='<svg class="waves" viewBox="0 0 1440 120" preserveAspectRatio="none"><path fill="#f5f7f3" d="M0 60 C 180 120 360 0 540 60 S 900 120 1080 60 S 1260 0 1440 60 S 1800 120 1980 60 S 2160 0 2340 60 S 2700 120 2880 60 V120 H0Z"/></svg>';
+function home(){
+  app.innerHTML=`
+  <section class="hero">
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <span class="bob" style="top:18%;inset-inline-end:8%">🧭</span><span class="bob" style="top:55%;inset-inline-start:7%;animation-delay:1s">🧳</span>
+    <span class="bob" style="top:22%;inset-inline-start:15%;animation-delay:2s;font-size:1.6rem">🗺️</span><span class="bob" style="top:60%;inset-inline-end:14%;animation-delay:1.5s;font-size:1.8rem">🏝️</span>
+    <div class="ttl"><div class="plane"><span class="fl">✈️</span></div><h1>جمعية مكاتب <b>السياحة والسفر</b> في سورية</h1></div>
+    <p>دورات ومحاضرات تدريبية للعاملين في قطاع السياحة والسفر. سجّل عضويتك، اختر دورتك، تابعها مباشرة، واحصل على شهادة حضور موثّقة.</p>
+    <div class="cta">${me?'<a class="btn sun big" href="#/">تصفّح الدورات</a>':'<a class="btn sun big" href="#/register">انضم الآن</a><a class="btn ghost big" href="#/login">لدي حساب</a>'}</div>
+    ${WAVE}${WAVE.replace('class="waves"','class="waves w2"').replace('#f5f7f3','#d7eadd')}
+  </section>
+  <div class="feat">
+    <div class="card sr"><div class="ic">🎓</div><h3>دورات متخصصة</h3><p class="meta">محاضرات تدريبية تُنشر باستمرار مع تفاصيل الموعد والتكلفة.</p></div>
+    <div class="card sr"><div class="ic">💻</div><h3>مباشرة عبر الإنترنت</h3><p class="meta">تحضر الدورة من أي مكان عبر Google Meet برابط يصلك بعد تأكيد تسجيلك.</p></div>
+    <div class="card sr"><div class="ic">🏅</div><h3>شهادة موثّقة</h3><p class="meta">شهادة حضور برمز تحقق يستطيع أي جهة التأكد من صحته.</p></div>
+  </div>
+  <h2 class="sr">كيف تسجّل في دورة؟</h2>
+  <div class="steps">
+    <div class="sr">أنشئ حسابًا وعبّئ بياناتك المهنية كاملة.</div>
+    <div class="sr">اختر الدورة المناسبة واضغط «سجّلني».</div>
+    <div class="sr">حوّل الرسوم عبر شام كاش وأرسل إشعار التحويل.</div>
+    <div class="sr">بعد موافقة الجمعية تصلك رسالة واتساب برابط الدورة.</div>
+  </div>
+  <div class="card sr" style="text-align:center"><h3>هل لديك شهادة وتريد التأكد منها؟</h3><a class="btn" href="/verify.html">التحقق من شهادة</a></div>`;
+  observe();
+}
+
+// ---------- دخول / تسجيل ----------
+function login(){
+  app.innerHTML=`<div class="card reveal" style="max-width:430px;margin:30px auto"><h2>تسجيل الدخول</h2>
+  <form id="f"><label>اسم المستخدم</label><input name="username" required autocomplete="username">
+  <label>كلمة المرور</label><input type="password" name="password" required autocomplete="current-password">
+  <div class="err" id="e"></div><button>دخول</button>
+  <p class="meta">نسيت كلمة المرور؟ تواصل مع خدمة العملاء في الجمعية لإعادة تعيينها.</p></form></div>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();try{await api('/api/login',{method:'POST',body:fd(e.target)});await refreshMe();location.hash='#/'}catch(x){$('#e').textContent=x.message}}
+}
+function profileFields(v={}){
+  const i=(n,l,t='text',x='')=>`<div><label>${l}</label><input name="${n}" type="${t}" value="${esc(v[n])}" required ${x}></div>`;
+  return `<div class="row">${i('full_name','الاسم الكامل (كما سيظهر على الشهادة)')}
+  ${i('phone','رقم الهاتف (يُستخدم للواتساب)','tel','placeholder="09xxxxxxxx"')}
+  ${i('job_title','العمل / المسمى الوظيفي')}${i('years_experience','عدد سنوات الخبرة','number','min="0" max="70"')}
+  ${i('workplace','اسم المكتب / مكان العمل الحالي')}</div>
+  <label>عنوان مكان العمل</label><input name="workplace_address" value="${esc(v.workplace_address)}" required>
+  <label>الشهادات والدورات الحاصل عليها (اكتب «لا يوجد» إن لم تكن لديك)</label><textarea name="certificates" rows="3" required>${esc(v.certificates)}</textarea>`;
+}
+function register(){
+  app.innerHTML=`<div class="card reveal"><h2>إنشاء حساب عضو</h2><p class="meta">جميع الخانات إلزامية.</p><form id="f">
+  <div class="row"><div><label>اسم المستخدم</label><input name="username" required autocomplete="username"></div>
+  <div><label>كلمة المرور (6 أحرف على الأقل)</label><input type="password" name="password" minlength="6" required autocomplete="new-password"></div></div>
+  ${profileFields()}<div class="err" id="e"></div><button class="big">إنشاء الحساب</button></form></div>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();try{await api('/api/register',{method:'POST',body:fd(e.target)});await refreshMe();location.hash='#/';confetti()}catch(x){$('#e').textContent=x.message;scrollTo(0,document.body.scrollHeight)}}
+}
+async function profile(){
+  const p=await api('/api/profile');
+  app.innerHTML=`<div class="card reveal"><h2>بياناتي</h2><form id="f">${profileFields(p)}
+  <label>كلمة مرور جديدة (اتركها فارغة لعدم التغيير)</label><input type="password" name="password" minlength="6">
+  <div id="e"></div><button>حفظ</button></form></div>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();try{await api('/api/profile',{method:'PUT',body:fd(e.target)});$('#e').className='ok-t';$('#e').textContent='تم الحفظ ✓'}catch(x){$('#e').className='err';$('#e').textContent=x.message}}
+}
+
+// ---------- الدورات ----------
+async function courses(){
+  const [list,s]=await Promise.all([api('/api/courses'),api('/api/settings')]);settings=s;window._courses=list;
+  app.innerHTML='<h2 class="reveal">الدورات والمحاضرات</h2>'+(list.length?'<div class="grid" id="g"></div>':'<div class="card">لا توجد دورات حاليًا، تابعنا قريبًا.</div>');
+  if(!list.length)return;
+  $('#g').innerHTML=list.map((c,i)=>{
+    let act='';
+    if(me.role==='admin')act=`<a class="btn sec" href="#/registrants/${c.id}">المسجلون</a>`;
+    else if(c.my_status==='approved'){
+      act=`<span class="tag ok">✓ أنت مسجّل</span>`;
+      if(c.my_cert)act+=`<a class="btn sun" href="/cert.html?code=${esc(c.my_cert)}" target="_blank">🎓 شهادتي</a>`;
+      else if(c.meet_link)act+=`<a class="btn" href="${esc(c.meet_link)}" target="_blank" rel="noopener">دخول الاجتماع</a>`;
+      if(c.my_attended&&!c.my_rating)act+=`<button class="sec" onclick="rateModal(${c.id})">⭐ قيّم الدورة</button>`;
+      if(c.my_rating)act+=`<span class="tag">تقييمك: ${stars(c.my_rating)}</span>`;
+      if(c.free&&!c.my_attended)act+=`<button class="sec" onclick="leave(${c.id})">إلغاء</button>`;
+    }
+    else if(c.my_status==='pending')act='<span class="tag wait">⏳ طلبك قيد المراجعة</span>';
+    else if(c.my_status==='rejected')act=`<span class="tag no">✗ ${esc(c.my_note||'لم يُقبل الدفع')}</span><button onclick="startPay(${c.id})">إعادة المحاولة</button>`;
+    else act=c.free?`<button class="sun" onclick="joinFree(${c.id},this)">سجّلني مجانًا</button>`:`<button class="sun" onclick="startPay(${c.id})">سجّلني</button>`;
+    return `<div class="course reveal" style="--i:${i}">
+    <div class="pic">${c.image?`<img src="/uploads/${esc(c.image)}" alt="">`:''}<span class="price ${c.free?'free':''}">${c.free?'مجانية':esc(c.cost)}</span></div>
+    <div class="perf"></div>
+    <div class="body"><h3>${esc(c.title)}</h3>
+    <div class="meta">📅 ${esc(fmtDate(c.starts_at))}<br>👥 المسجلون: ${c.registered}${c.capacity?' / '+c.capacity:''}
+    ${c.rating_count?`<br><span class="stars">${stars(c.avg_rating)}</span> ${c.avg_rating} (${c.rating_count})`:''}</div>
+    <p style="margin:4px 0">${esc(c.description)}</p><div class="act">${act}</div></div></div>`}).join('');
+  tilt();
+}
+async function joinFree(id,b){busy(b,1);try{await api(`/api/courses/${id}/join`,{method:'POST'});confetti();toast('تم تسجيلك 🎉');courses()}catch(x){toast(x.message);busy(b,0)}}
+async function leave(id){if(confirm('إلغاء التسجيل؟')){try{await api(`/api/courses/${id}/join`,{method:'DELETE'});courses()}catch(x){toast(x.message)}}}
+
+function modal(html){const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="modal">${html}</div>`;document.body.appendChild(ov);ov.onclick=e=>{if(e.target===ov)ov.remove()};return ov}
+function startPay(id){
+  const c=window._courses.find(x=>x.id===id);
+  if(!settings.sham_account)return toast('لم تُضبط بيانات الدفع بعد، تواصل مع الجمعية.');
+  const ov=modal(`<h2 style="margin-top:0">التسجيل في: ${esc(c.title)}</h2>
+  <p>المبلغ المطلوب: <b>${esc(c.cost)}</b></p>
+  <div class="pay"><b>حوّل المبلغ عبر شام كاش إلى:</b><br>
+   <b class="num">${esc(settings.sham_account)}</b>${settings.sham_name?`<br>باسم: ${esc(settings.sham_name)}`:''}
+   ${settings.sham_qr?`<img src="/uploads/${esc(settings.sham_qr)}" alt="QR">`:''}
+   ${settings.sham_note?`<div class="meta">${esc(settings.sham_note)}</div>`:''}</div>
+  <p class="meta">بعد التحويل أدخل رقم العملية وأرفق صورة الإشعار. ستتم مراجعة طلبك وتصلك رسالة واتساب عند القبول.</p>
+  <form id="pf"><label>رقم عملية التحويل</label><input name="payment_ref" required>
+  <label>صورة إشعار التحويل</label><input type="file" name="proof" accept="image/*" required>
+  <div class="err" id="pe"></div><button>إرسال الطلب</button> <button type="button" class="sec" id="cx">إغلاق</button></form>`);
+  $('#cx').onclick=()=>ov.remove();
+  $('#pf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');busy(b,1);
+    try{await api(`/api/courses/${id}/pay`,{method:'POST',body:new FormData(e.target)});ov.remove();toast('وصل طلبك وسنراجعه قريبًا ✓');courses()}catch(x){$('#pe').textContent=x.message;busy(b,0)}}
+}
+function rateModal(id){
+  let n=0;const c=window._courses.find(x=>x.id===id);
+  const ov=modal(`<h2 style="margin-top:0">قيّم: ${esc(c.title)}</h2><div class="starpick" id="sp">${[1,2,3,4,5].map(i=>`<span data-n="${i}">★</span>`).join('')}</div>
+  <label>ملاحظاتك (اختياري)</label><textarea id="rv" rows="3"></textarea><div class="err" id="re"></div><button id="rs">إرسال التقييم</button>`);
+  const sp=[...ov.querySelectorAll('#sp span')];
+  sp.forEach(s=>s.onclick=()=>{n=+s.dataset.n;sp.forEach(x=>x.classList.toggle('on',+x.dataset.n<=n))});
+  $('#rs').onclick=async()=>{try{await api(`/api/courses/${id}/rate`,{method:'POST',body:{rating:n,review:$('#rv').value}});ov.remove();toast('شكرًا لتقييمك ⭐');courses()}catch(x){$('#re').textContent=x.message}}
+}
+
+// ---------- أدمن: دورات ----------
+async function admin(){
+  const list=await api('/api/courses');
+  const c=editing?list.find(x=>x.id===editing):{};
+  app.innerHTML=`<div class="card reveal"><h2>${editing?'تعديل دورة':'إضافة دورة جديدة'}</h2><form id="f">
+  <label>عنوان الدورة</label><input name="title" value="${esc(c.title)}" required>
+  <label>الوصف</label><textarea name="description" rows="3">${esc(c.description)}</textarea>
+  <div class="row"><div><label>التاريخ والوقت</label><input type="datetime-local" name="starts_at" value="${esc(c.starts_at)}"></div>
+  <div><label>التكلفة (اتركها فارغة أو اكتب «مجانية» لدورة مجانية)</label><input name="cost" value="${esc(c.cost)}" placeholder="مثال: 50 دولار"></div>
+  <div><label>رابط Google Meet</label><input name="meet_link" type="url" value="${esc(c.meet_link)}" placeholder="https://meet.google.com/..."></div>
+  <div><label>الحد الأقصى للمشاركين (اختياري)</label><input name="capacity" type="number" value="${esc(c.capacity)}"></div></div>
+  <label>صورة الدورة</label><input type="file" name="image" accept="image/*">
+  <div class="err" id="e"></div><button>${editing?'حفظ التعديل':'نشر الدورة'}</button>
+  ${editing?'<button type="button" class="sec" onclick="editing=null;admin()">إلغاء</button>':''}</form></div>
+  <h2>الدورات الحالية</h2>
+  <div class="card scroll"><table><tr><th>الدورة</th><th>الموعد</th><th>التكلفة</th><th>المقبولون</th><th>التقييم</th><th></th></tr>
+  ${list.map(c=>`<tr><td>${esc(c.title)}</td><td>${esc(fmtDate(c.starts_at))}</td><td>${c.free?'مجانية':esc(c.cost)}</td><td>${c.registered}</td><td>${c.rating_count?c.avg_rating+' ★ ('+c.rating_count+')':'—'}</td>
+  <td style="white-space:nowrap"><a class="btn" href="#/registrants/${c.id}">المسجلون</a> <button class="sec" onclick="editing=${c.id};admin();scrollTo(0,0)">تعديل</button>
+  <button class="red" onclick="delCourse(${c.id})">حذف</button></td></tr>`).join('')}</table></div>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();const b=new FormData(e.target);if(!b.get('image').size)b.delete('image');
+    try{await api(editing?`/api/admin/courses/${editing}`:'/api/admin/courses',{method:editing?'PUT':'POST',body:b});editing=null;toast('تم الحفظ ✓');admin()}catch(x){$('#e').textContent=x.message}}
+}
+async function delCourse(id){if(confirm('حذف الدورة وتسجيلاتها؟')){await api('/api/admin/courses/'+id,{method:'DELETE'});admin()}}
+
+// ---------- أدمن: الطلبات ----------
+const COLS=[['full_name','الاسم'],['phone','الهاتف'],['job_title','العمل'],['years_experience','سنوات الخبرة'],['workplace','مكان العمل'],['workplace_address','عنوان العمل'],['certificates','الشهادات']];
+let payTab='pending';
+async function payments(){
+  const rows=await api('/api/admin/payments?status='+payTab);
+  const tabs=[['pending','بانتظار المراجعة'],['approved','المقبولة'],['rejected','المرفوضة']];
+  app.innerHTML=`<h2 class="reveal">طلبات الدفع</h2><div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap">
+  ${tabs.map(t=>`<button class="${t[0]===payTab?'blue':'sec'}" onclick="payTab='${t[0]}';payments()">${t[1]}</button>`).join('')}</div>`+
+  (rows.length?rows.map((r,i)=>`<div class="card reqcard reveal" style="--i:${i}"><div class="pr">
+    ${r.proof?`<a href="/uploads/${esc(r.proof)}" target="_blank"><img class="th" src="/uploads/${esc(r.proof)}" alt="إيصال"></a>`:''}
+    <div style="flex:1;min-width:220px"><b>${esc(r.full_name)}</b> — ${esc(r.phone)}<br>
+    الدورة: <b>${esc(r.course_title)}</b> (${esc(r.cost)})<br>رقم العملية: <b dir="ltr">${esc(r.payment_ref)}</b><br>
+    <span class="meta">${esc(utc(r.created_at))}</span>
+    ${r.admin_note&&r.status==='rejected'?`<br><span class="err">${esc(r.admin_note)}</span>`:''}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">
+    ${r.status!=='approved'?`<button class="blue" onclick="approve(${r.id},this)">قبول وإرسال واتساب</button>`:`<button class="wa" onclick="resendWa(${r.id})">واتساب</button>`}
+    ${r.status==='pending'?`<button class="red" onclick="reject(${r.id})">رفض</button>`:''}</div></div>
+    <details style="margin-top:10px"><summary>بيانات العضو الكاملة</summary>
+    <div class="scroll"><table>${COLS.map(c=>`<tr><th style="width:150px">${c[1]}</th><td>${esc(r[c[0]])}</td></tr>`).join('')}</table></div></details></div>`).join(''):'<div class="card">لا توجد طلبات.</div>');
+}
+async function approve(id,b){
+  busy(b,1);const w=window.open('about:blank','_blank');
+  try{const r=await api(`/api/admin/registrations/${id}/approve`,{method:'POST'});
+    if(w&&r.wa)w.location=r.wa;else if(r.wa)prompt('انسخ الرابط وافتحه لإرسال الرسالة:',r.wa);
+    confetti();await refreshMe();payments()}catch(x){if(w)w.close();toast(x.message);busy(b,0)}
+}
+async function resendWa(id){const w=window.open('about:blank','_blank');const r=await api(`/api/admin/registrations/${id}/wa`);if(w)w.location=r.wa}
+async function reject(id){const note=prompt('سبب الرفض (يراه العضو):','لم يتم العثور على التحويل');if(note===null)return;
+  await api(`/api/admin/registrations/${id}/reject`,{method:'POST',body:{note}});await refreshMe();payments()}
+
+// ---------- أدمن: مسجلو الدورة (حضور + شهادات + تذكير) ----------
+async function registrants(id){
+  const [rows,cs,rates]=await Promise.all([api(`/api/admin/courses/${id}/registrants`),api('/api/courses'),api(`/api/admin/courses/${id}/ratings`)]);
+  const c=cs.find(x=>x.id==id)||{};
+  const att=rows.filter(r=>r.attended).length, withCert=rows.filter(r=>r.cert_code).length;
+  app.innerHTML=`<a href="#/admin">← رجوع</a><div class="card reveal"><h2>المسجلون في: ${esc(c.title)}</h2>
+  <p>المقبولون: <b>${rows.length}</b> · الحاضرون: <b>${att}</b> · الشهادات الصادرة: <b>${withCert}</b></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sun" onclick="issueCerts(${id})">🎓 إصدار الشهادات للحاضرين</button>
+  <a class="btn sec" href="/api/admin/courses/${id}/registrants.csv">تحميل Excel (CSV)</a></div>
+  <p class="meta">علّم الحاضرين فعليًا أولًا، ثم أصدر الشهادات. الشهادة تُصدر لمن حضر فقط.</p>
+  <div class="scroll"><table><tr><th>حضر</th><th>#</th>${COLS.map(c=>`<th>${c[1]}</th>`).join('')}<th>الشهادة</th><th></th></tr>
+  ${rows.map((r,i)=>`<tr><td><input type="checkbox" ${r.attended?'checked':''} onchange="attend(${r.reg_id},this.checked)"></td><td>${i+1}</td>${COLS.map(c=>`<td>${esc(r[c[0]])}</td>`).join('')}
+  <td>${r.cert_code?`<a href="/cert.html?code=${esc(r.cert_code)}" target="_blank">${esc(r.cert_code)}</a>`:'—'}</td>
+  <td><button class="wa" onclick="remind(${r.reg_id})">تذكير</button></td></tr>`).join('')}</table></div></div>
+  <div class="card"><h2>تقييمات الحضور ${rates.length?`<span class="stars">${stars(rates.reduce((a,b)=>a+b.rating,0)/rates.length)}</span>`:''}</h2>
+  ${rates.length?rates.map(r=>`<div style="border-bottom:1px solid #eef;padding:8px 0"><b>${esc(r.full_name)}</b> <span class="stars">${stars(r.rating)}</span><br>${esc(r.review)}</div>`).join(''):'<p class="meta">لا توجد تقييمات بعد.</p>'}</div>`;
+}
+async function attend(id,on){await api(`/api/admin/registrations/${id}/attend`,{method:'POST',body:{attended:on}})}
+async function issueCerts(id){
+  const r=await api(`/api/admin/courses/${id}/issue-certs`,{method:'POST'});
+  if(r.issued)confetti();toast(r.issued?`تم إصدار ${r.issued} شهادة 🎓`:'لا يوجد حاضرون جدد بلا شهادة');registrants(id)
+}
+async function remind(id){const w=window.open('about:blank','_blank');const r=await api(`/api/admin/registrations/${id}/remind`);if(w)w.location=r.wa}
+
+async function members(q=''){
+  const rows=await api('/api/admin/members?q='+encodeURIComponent(q));
+  app.innerHTML=`<div class="card reveal"><h2>الأعضاء (${rows.length})</h2>
+  <input id="q" placeholder="بحث بالاسم أو الهاتف أو مكان العمل أو اسم المستخدم" value="${esc(q)}">
+  <p><a class="btn" href="/api/admin/members.csv">تحميل Excel (CSV)</a></p>
+  <div class="scroll"><table><tr><th>المستخدم</th>${COLS.map(c=>`<th>${c[1]}</th>`).join('')}<th>خدمة العملاء</th></tr>
+  ${rows.map(r=>`<tr><td>${esc(r.username)}</td>${COLS.map(c=>`<td>${esc(r[c[0]])}</td>`).join('')}
+  <td style="white-space:nowrap"><button class="sec" onclick="resetPw(${r.id})">إعادة تعيين كلمة المرور</button> <button class="red" onclick="delMember(${r.id})">حذف</button></td></tr>`).join('')}</table></div></div>`;
+  $('#q').onchange=e=>members(e.target.value);
+}
+async function resetPw(id){if(confirm('إنشاء كلمة مرور جديدة لهذا العضو؟')){const r=await api(`/api/admin/members/${id}/reset-password`,{method:'POST'});prompt('كلمة المرور الجديدة (أرسلها للعضو):',r.password)}}
+async function delMember(id){if(confirm('حذف العضو نهائيًا؟')){await api('/api/admin/members/'+id,{method:'DELETE'});members()}}
+
+// ---------- أدمن: إحصائيات ----------
+async function stats(){
+  const s=await api('/api/admin/stats');
+  const tiles=[['الأعضاء',s.members,'#3fbf73'],['جدد (30 يومًا)',s.new30,'#2f9e5b'],['الدورات',s.courses,'#0f1512'],['تسجيلات مقبولة',s.approved,'#157a42'],['طلبات معلّقة',s.pending,'#2563eb'],['شهادات صادرة',s.certs,'#b8892f'],['متوسط التقييم',s.avg_rating||0,'#e3a92b']];
+  const maxC=Math.max(1,...s.by_job.map(x=>x.n)), maxM=Math.max(1,...s.by_month.map(x=>x.n)), maxR=Math.max(1,...s.course_stats.map(x=>x.ok));
+  const rev=Object.entries(s.revenue).map(([u,v])=>`${v.toLocaleString('en')} ${u}`).join(' + ')||'—';
+  app.innerHTML=`<h2 class="reveal">الإحصائيات</h2>
+  <div class="tiles">${tiles.map((t,i)=>`<div class="tile" style="--i:${i};--c:${t[2]}"><b data-n="${t[1]}">0</b><span class="meta">${t[0]}</span></div>`).join('')}</div>
+  <div class="card reveal"><h3>الإيرادات التقديرية (المقبولون × سعر الدورة)</h3><b style="font-size:1.5rem;color:var(--ocean)">${esc(rev)}</b></div>
+  <div class="row"><div class="card reveal"><h3>الأعضاء حسب العمل</h3>${s.by_job.map(c=>`<div class="bar"><span class="l">${esc(c.job_title||'—')}</span><div class="t"><i data-w="${c.n/maxC*100}"></i></div><b>${c.n}</b></div>`).join('')||'<p class="meta">لا بيانات</p>'}</div>
+  <div class="card reveal"><h3>التسجيلات المقبولة شهريًا</h3><div class="cols">${s.by_month.map(m=>`<div><b>${m.n}</b><i data-h="${m.n/maxM*100}"></i><span class="meta">${m.m.slice(5)}</span></div>`).join('')||'<p class="meta">لا بيانات</p>'}</div></div></div>
+  <div class="card reveal scroll"><h3>أداء الدورات</h3><table><tr><th>الدورة</th><th>المقبولون</th><th>الحضور</th><th>معلّق</th><th>التقييم</th><th>الإيراد</th></tr>
+  ${s.course_stats.map(c=>`<tr><td>${esc(c.title)}<div class="bar" style="margin:3px 0"><div class="t" style="height:8px"><i data-w="${c.ok/maxR*100}"></i></div></div></td><td>${c.ok}</td><td>${c.att}${c.ok?` (${Math.round(c.att/c.ok*100)}%)`:''}</td><td>${c.pend}</td><td>${c.rc?c.avg+' ★':'—'}</td><td>${c.free?'مجانية':c.revenue?c.revenue.toLocaleString('en')+' '+esc(c.unit):'—'}</td></tr>`).join('')}</table></div>`;
+  requestAnimationFrame(()=>setTimeout(()=>{
+    document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');
+    document.querySelectorAll('[data-h]').forEach(e=>e.style.height=Math.max(4,e.dataset.h)+'%');
+    document.querySelectorAll('[data-n]').forEach(e=>{const to=+e.dataset.n,dec=to%1?1:0;let t0=null;const step=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/900);e.textContent=(to*p).toFixed(dec);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+  },80));
+}
+async function logs(){
+  const rows=await api('/api/admin/logs');
+  app.innerHTML=`<div class="card reveal scroll"><h2>سجل العمليات</h2><table><tr><th>الوقت</th><th>المنفّذ</th><th>العملية</th><th>التفاصيل</th></tr>
+  ${rows.map(r=>`<tr><td>${esc(utc(r.created_at))}</td><td>${esc(r.full_name||'—')}</td><td><b>${esc(r.action)}</b></td><td>${esc(r.detail)}</td></tr>`).join('')}</table></div>`;
+}
+
+// ---------- أدمن: الإعدادات ----------
+async function settingsPage(){
+  const s=await api('/api/settings');
+  app.innerHTML=`<div class="card reveal"><h2>إعدادات الدفع (شام كاش)</h2><form id="f">
+  <div class="row"><div><label>رقم / كود حساب شام كاش</label><input name="sham_account" value="${esc(s.sham_account)}" required></div>
+  <div><label>اسم صاحب الحساب</label><input name="sham_name" value="${esc(s.sham_name)}"></div></div>
+  <label>ملاحظة تظهر للعضو (اختياري)</label><input name="sham_note" value="${esc(s.sham_note)}" placeholder="مثال: اكتب اسمك في خانة الملاحظات عند التحويل">
+  <label>صورة QR الخاصة بالحساب ${s.sham_qr?'(مرفوعة، ارفع صورة جديدة للتغيير)':''}</label><input type="file" name="sham_qr" accept="image/*">
+  <label>رسالة الواتساب بعد القبول<br><span class="meta" style="font-weight:normal">المتغيرات: {name} الاسم، {course} الدورة، {date} الموعد، {link} رابط الاجتماع</span></label>
+  <textarea name="wa_template" rows="5">${esc(s.wa_template)}</textarea>
+  <label>رسالة التذكير بالدورة (نفس المتغيرات)</label><textarea name="reminder_template" rows="5">${esc(s.reminder_template)}</textarea>
+  <div id="e"></div><button>حفظ الإعدادات</button></form></div>
+  <div class="card reveal"><h2>النسخ الاحتياطي</h2>
+  <p class="meta">حمّل نسخة كاملة (الأعضاء والدورات والتسجيلات والصور وإيصالات الدفع) وخزّنها على جهازك أو Google Drive بين وقت وآخر.</p>
+  <a class="btn sun" href="/api/admin/backup">⬇️ تنزيل نسخة احتياطية كاملة</a></div>`;
+  $('#f').onsubmit=async e=>{e.preventDefault();const b=new FormData(e.target);if(!b.get('sham_qr').size)b.delete('sham_qr');
+    try{await api('/api/admin/settings',{method:'PUT',body:b});$('#e').className='ok-t';$('#e').textContent='تم الحفظ ✓'}catch(x){$('#e').className='err';$('#e').textContent=x.message}}
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التحقق من شهادة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Tahoma,"Segoe UI",sans-serif;color:#17201b;display:grid;place-items:center;padding:16px;
+  background:linear-gradient(160deg,#0a0f0c,#157a42);background-size:200% 200%;animation:bg 12s ease infinite}
+@keyframes bg{50%{background-position:100% 100%}}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.box{background:#fff;border-radius:24px;padding:28px;max-width:460px;width:100%;box-shadow:0 20px 50px #0005;animation:up .6s}
+img{height:56px;display:block;margin:0 auto 10px}
+h1{text-align:center;font-size:1.3rem;margin:4px 0 16px}
+input{width:100%;font:inherit;padding:12px;border:2px solid #cdd8d0;border-radius:12px;text-align:center;letter-spacing:2px;direction:ltr;text-transform:uppercase}
+input:focus{outline:0;border-color:#157a42}
+button{width:100%;margin-top:10px;font:inherit;background:linear-gradient(90deg,#157a42,#3fbf73);color:#fff;border:0;border-radius:999px;padding:12px;cursor:pointer;transition:transform .2s}
+button:hover{transform:translateY(-2px)}
+.res{margin-top:18px;text-align:center;animation:up .5s}
+.ic{font-size:3.2rem;animation:pop .5s}
+.ok{color:#2f9e5b}.no{color:#e0463a}
+.row{background:#f1f6f8;border-radius:12px;padding:10px;margin:8px 0}
+.row small{display:block;color:#5b6b78}
+a{color:#157a42}
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="/logo.jpg" alt="">
+  <h1>التحقق من صحة شهادة</h1>
+  <form id="f"><input id="c" placeholder="SATTA-XXXXXXXX" required><button>تحقق</button></form>
+  <div id="r"></div>
+<p style="text-align:center;font-size:.8rem;color:#5b6b62;margin:14px 0 0">تنفيذ: مناف العامري</p>
+</div>
+<script>
+const fmt=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('ar-SY-u-nu-latn',{year:'numeric',month:'long',day:'numeric'})};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function check(code){
+  const d=await (await fetch('/api/cert/'+encodeURIComponent(code))).json();
+  $r.innerHTML=d.valid?`<div class="ic ok">✔</div><h2 class="ok">شهادة صحيحة</h2>
+   <div class="row"><small>الاسم</small><b>${esc(d.name)}</b></div>
+   <div class="row"><small>الدورة</small><b>${esc(d.course)}</b></div>
+   <div class="row"><small>تاريخ الإصدار</small><b>${fmt(d.issued.replace(' ','T')+'Z')}</b></div>
+   <a href="/cert.html?code=${encodeURIComponent(d.code)}" target="_blank">عرض الشهادة</a>`:
+   `<div class="ic no">✖</div><h2 class="no">الشهادة غير موجودة</h2><p>تأكد من كتابة الرمز كما هو على الشهادة.</p>`;
+}
+const $r=document.getElementById('r');
+document.getElementById('f').onsubmit=e=>{e.preventDefault();check(document.getElementById('c').value.trim())};
+const q=new URLSearchParams(location.search).get('code');
+if(q){document.getElementById('c').value=q;check(q)}
+</script>
+</body>
+</html>

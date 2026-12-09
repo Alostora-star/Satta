@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شهادة حضور</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f2a1e;--gold:#b8892f;--gold2:#e3c068;--paper:#fffdf7}
+*{box-sizing:border-box}
+html,body{margin:0;background:#dfe6ea;font-family:Cairo,Tahoma,sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:#fff;padding:10px 16px;display:flex;gap:10px;justify-content:center;box-shadow:0 2px 10px #0002}
+.bar button,.bar a{font:inherit;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:9px 22px;cursor:pointer;text-decoration:none}
+.bar a{background:#e5ebe6;color:var(--navy)}
+#stage{display:grid;place-items:start center;padding:20px 0}
+#fit{transform-origin:top center}
+.cert{width:1123px;height:794px;background:var(--paper);position:relative;overflow:hidden;box-shadow:0 12px 40px #0004;color:var(--navy);
+  background-image:
+   radial-gradient(circle at 50% 50%,rgba(184,137,47,.07) 0,transparent 60%),
+   repeating-radial-gradient(circle at 0 0,transparent 0 14px,rgba(15,42,30,.025) 14px 15px),
+   repeating-radial-gradient(circle at 100% 100%,transparent 0 14px,rgba(15,42,30,.025) 14px 15px)}
+.frame{position:absolute;inset:22px;border:3px solid var(--navy)}
+.frame::before{content:"";position:absolute;inset:7px;border:1.5px solid var(--gold)}
+.frame::after{content:"";position:absolute;inset:14px;border:1px dashed rgba(15,42,30,.35)}
+.corner{position:absolute;width:120px;height:120px}
+.corner svg{width:100%;height:100%}
+.c1{top:14px;right:14px}.c2{top:14px;left:14px;transform:scaleX(-1)}
+.c3{bottom:14px;right:14px;transform:scaleY(-1)}.c4{bottom:14px;left:14px;transform:scale(-1,-1)}
+.wm{position:absolute;inset:0;display:grid;place-items:center;font-size:420px;opacity:.035;pointer-events:none;transform:rotate(-12deg)}
+.content{position:absolute;inset:60px 90px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.logo{height:74px;margin-top:4px;mix-blend-mode:multiply}
+.org{font-family:Amiri,serif;font-size:22px;font-weight:700;margin-top:6px;letter-spacing:.5px}
+.org small{display:block;font-family:Cairo;font-weight:400;font-size:12px;opacity:.6;letter-spacing:2px}
+.title{font-family:Amiri,serif;font-size:66px;font-weight:700;line-height:1.1;margin:8px 0 0;color:var(--navy);position:relative}
+.title::after{content:"";display:block;width:240px;height:3px;margin:8px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.lead{font-size:20px;margin-top:14px;opacity:.8}
+.name{font-family:Amiri,serif;font-size:62px;font-weight:700;color:var(--gold);margin:4px 0;line-height:1.25;text-shadow:0 1px 0 #fff}
+.text{font-size:20px;opacity:.85}
+.course{font-family:Amiri,serif;font-size:36px;font-weight:700;margin:8px 0 4px;padding:4px 40px;position:relative;color:#fff;background:linear-gradient(90deg,#0f2a1e,#1b6b42,#0f2a1e);border-radius:6px;box-shadow:0 3px 0 var(--gold)}
+.date{font-size:18px;margin-top:6px;opacity:.8}
+.foot{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px}
+.sig{width:230px;text-align:center;font-size:15px}
+.sig i{display:block;border-top:1.5px solid var(--navy);margin-bottom:5px}
+.qr{width:118px;text-align:center;font-size:11px;direction:ltr}
+.qr img{width:96px;height:96px;display:block;margin:0 auto 4px;background:#fff;padding:4px;border:1px solid #cdd}
+.seal{width:150px;height:150px;position:absolute;left:50%;bottom:-6px;transform:translateX(-50%)}
+.code{font-family:monospace;font-size:12px;letter-spacing:1px}
+.void{padding:80px;text-align:center;font-size:22px}
+@page{size:A4 landscape;margin:0}
+@media print{
+  html,body{background:#fff}.bar{display:none}#stage{padding:0;display:block}
+  #fit{transform:none!important}.cert{box-shadow:none;width:297mm;height:210mm}
+  .cert{zoom:1}
+}
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="window.print()">🖨️ طباعة / حفظ PDF</button><a href="/">رجوع للموقع</a></div>
+<div id="stage"><div id="fit"><div class="cert" id="c"><div class="void">جارٍ التحميل…</div></div></div></div>
+<script>
+const code=new URLSearchParams(location.search).get('code')||'';
+const corner=`<svg viewBox="0 0 120 120"><g fill="none" stroke="#b8892f" stroke-width="2"><path d="M4 116V30C4 15 15 4 30 4h86"/><path d="M14 116V38c0-13 11-24 24-24h78" stroke="#0f2a1e" stroke-width="1.5"/><path d="M26 60c0-18 16-34 34-34" /><circle cx="26" cy="26" r="6" fill="#e3c068"/><circle cx="26" cy="26" r="11"/></g></svg>`;
+const seal=`<svg class="seal" viewBox="0 0 150 150"><defs><radialGradient id="g" cx="50%" cy="40%"><stop offset="0" stop-color="#f6e3a1"/><stop offset=".6" stop-color="#d4a843"/><stop offset="1" stop-color="#9a6f1f"/></radialGradient></defs>
+<g transform="translate(75 75)">${Array.from({length:24},(_,i)=>`<circle r="62" cx="0" cy="0" fill="none"/><path d="M0 -70 L6 -58 L-6 -58Z" fill="url(#g)" transform="rotate(${i*15})"/>`).join('')}
+<circle r="58" fill="url(#g)"/><circle r="48" fill="none" stroke="#fff8" stroke-width="2"/><circle r="42" fill="#0f2a1e"/>
+<text y="-6" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="22" fill="#e3c068">SATTA</text>
+<text y="14" text-anchor="middle" font-family="Cairo" font-size="10" fill="#fff">شهادة معتمدة</text>
+<text y="27" text-anchor="middle" font-size="13">✈️</text></g></svg>`;
+const fmt=(s)=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('ar-SY-u-nu-latn',{year:'numeric',month:'long',day:'numeric'})};
+async function load(){
+  const d=await (await fetch('/api/cert/'+encodeURIComponent(code))).json();
+  const c=document.getElementById('c');
+  if(!d.valid){c.innerHTML='<div class="void">الشهادة غير موجودة أو الرمز غير صحيح.</div>';return}
+  document.title='شهادة — '+d.name;
+  c.innerHTML=`<div class="frame"></div>
+  <div class="corner c1">${corner}</div><div class="corner c2">${corner}</div><div class="corner c3">${corner}</div><div class="corner c4">${corner}</div>
+  <div class="wm">✈</div>
+  <div class="content">
+    <img class="logo" src="/logo.jpg" alt="">
+    <div class="org">جمعية مكاتب السياحة والسفر في سورية<small>SYRIAN ASSOCIATION OF TOURISM &amp; TRAVEL AGENTS</small></div>
+    <div class="title">شهادة حضور</div>
+    <div class="lead">تشهد الجمعية بأن</div>
+    <div class="name">${d.name.replace(/</g,'&lt;')}</div>
+    <div class="text">قد حضر الدورة التدريبية</div>
+    <div class="course">${d.course.replace(/</g,'&lt;')}</div>
+    <div class="date">${d.starts_at?'المنعقدة بتاريخ '+fmt(d.starts_at)+' — ':''}صدرت في ${fmt(d.issued.replace(' ','T')+'Z')}</div>
+    <div class="foot">
+      <div class="sig"><i></i>رئيس الجمعية</div>
+      ${seal}
+      <div class="qr"><img src="/api/cert/${encodeURIComponent(d.code)}/qr.svg" alt="QR">
+        <div class="code">${d.code}</div><div>للتحقق: امسح الرمز</div></div>
+    </div>
+  </div>`;
+  fit();
+}
+function fit(){
+  const f=document.getElementById('fit'),w=window.innerWidth-16,s=Math.min(1,w/1123);
+  f.style.transform='scale('+s+')';f.style.height=(794*s)+'px';f.style.width='1123px';
+}
+addEventListener('resize',fit);load();
+</script>
+</body>
+</html>
