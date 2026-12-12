@@ -175,13 +175,13 @@ function confetti(){const cs=['#16a34a','#6fd397','#0f1512','#e3a92b','#2f9e5b']
 const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
 function utc(s){return fmtDate(String(s).replace(' ','T')+'Z')}
 
-async function refreshMe(){const r=await api('/api/me');me=r.user;pending=r.pending||0;nav()}
+async function refreshMe(){const r=await api('/api/me');me=r.user;nav()}
 async function init(){await refreshMe();route()}
 function nav(){
   const h=location.hash||'#/';const a=(p,t,x='')=>`<a class="link ${h===p?'on':''}" href="${p}">${t}${x}</a>`;
   $('#nav').innerHTML=!me?a('#/home','الرئيسية')+'<a class="btn sec" href="#/login">دخول</a><a class="btn sun" href="#/register">إنشاء حساب</a>':
   a('#/home','الرئيسية')+a('#/','الدورات')+
-  (me.role==='admin'?a('#/admin','إدارة الدورات')+a('#/payments','الطلبات',pending?`<span class="dot">${pending}</span>`:'').replace('class="link','class="link req')+a('#/members','الأعضاء')+a('#/stats','إحصائيات')+a('#/logs','السجل')+a('#/settings','الإعدادات'):a('#/profile','بياناتي'))+
+  (me.role==='admin'?a('#/admin','إدارة الدورات')+a('#/members','الأعضاء')+a('#/stats','إحصائيات')+a('#/logs','السجل')+a('#/settings','الإعدادات'):a('#/profile','بياناتي'))+
   '<button class="sec" onclick="logout()">خروج</button>';
 }
 async function logout(){await api('/api/logout',{method:'POST'});me=null;location.hash='#/home';nav();route()}
@@ -196,7 +196,6 @@ function route(){
   if(h==='#/profile')return profile();
   if(me&&me.role==='admin'){
     if(h==='#/admin')return admin();
-    if(h==='#/payments')return payments();
     if(h==='#/members')return members();
     if(h==='#/settings')return settingsPage();
     if(h==='#/stats')return stats();
@@ -238,9 +237,9 @@ function home(){
   <h2 class="sr">كيف تسجّل في دورة؟</h2>
   <div class="steps">
     <div class="sr">أنشئ حسابًا وعبّئ بياناتك المهنية كاملة.</div>
-    <div class="sr">اختر الدورة المناسبة واضغط «سجّلني».</div>
-    <div class="sr">حوّل الرسوم عبر شام كاش وأرسل إشعار التحويل.</div>
-    <div class="sr">بعد موافقة الجمعية تصلك رسالة واتساب برابط الدورة.</div>
+    <div class="sr">اختر الدورة المناسبة واضغط «سجّلني»، والدورات مجانية.</div>
+    <div class="sr">يظهر لك رابط الاجتماع (Google Meet) فور التسجيل.</div>
+    <div class="sr">احضر الدورة، ثم احصل على شهادة حضور موثّقة.</div>
   </div>
   <div class="card sr" style="text-align:center"><h3>هل لديك شهادة وتريد التأكد منها؟</h3><a class="btn" href="/verify.html">التحقق من شهادة</a></div>`;
   observe();
@@ -257,9 +256,8 @@ function login(){
 }
 function profileFields(v={}){
   const i=(n,l,t='text',x='')=>`<div><label>${l}</label><input name="${n}" type="${t}" value="${esc(v[n])}" required ${x}></div>`;
-  return `<div class="row">${i('full_name','الاسم الكامل (كما سيظهر على الشهادة)')}
-  ${i('phone','رقم الهاتف (يُستخدم للواتساب)','tel','placeholder="09xxxxxxxx"')}
-  ${i('job_title','العمل / المسمى الوظيفي')}${i('years_experience','عدد سنوات الخبرة','number','min="0" max="70"')}
+  return `<div class="row">${i('phone','رقم الهاتف (يُستخدم للواتساب)','tel','placeholder="09xxxxxxxx"')}
+  ${i('job_title','العمل / المسمى الوظيفي')}
   ${i('workplace','اسم المكتب / مكان العمل الحالي')}</div>
   <label>عنوان مكان العمل</label><input name="workplace_address" value="${esc(v.workplace_address)}" required>
   <label>الشهادات والدورات الحاصل عليها (اكتب «لا يوجد» إن لم تكن لديك)</label><textarea name="certificates" rows="3" required>${esc(v.certificates)}</textarea>`;
@@ -281,7 +279,7 @@ async function profile(){
 
 // ---------- الدورات ----------
 async function courses(){
-  const [list,s]=await Promise.all([api('/api/courses'),api('/api/settings')]);settings=s;window._courses=list;
+  const list=await api('/api/courses');window._courses=list;
   app.innerHTML='<h2 class="reveal">الدورات والمحاضرات</h2>'+(list.length?'<div class="grid" id="g"></div>':'<div class="card">لا توجد دورات حاليًا، تابعنا قريبًا.</div>');
   if(!list.length)return;
   $('#g').innerHTML=list.map((c,i)=>{
@@ -293,13 +291,11 @@ async function courses(){
       else if(c.meet_link)act+=`<a class="btn" href="${esc(c.meet_link)}" target="_blank" rel="noopener">دخول الاجتماع</a>`;
       if(c.my_attended&&!c.my_rating)act+=`<button class="sec" onclick="rateModal(${c.id})">⭐ قيّم الدورة</button>`;
       if(c.my_rating)act+=`<span class="tag">تقييمك: ${stars(c.my_rating)}</span>`;
-      if(c.free&&!c.my_attended)act+=`<button class="sec" onclick="leave(${c.id})">إلغاء</button>`;
+      if(!c.my_attended)act+=`<button class="sec" onclick="leave(${c.id})">إلغاء</button>`;
     }
-    else if(c.my_status==='pending')act='<span class="tag wait">⏳ طلبك قيد المراجعة</span>';
-    else if(c.my_status==='rejected')act=`<span class="tag no">✗ ${esc(c.my_note||'لم يُقبل الدفع')}</span><button onclick="startPay(${c.id})">إعادة المحاولة</button>`;
-    else act=c.free?`<button class="sun" onclick="joinFree(${c.id},this)">سجّلني مجانًا</button>`:`<button class="sun" onclick="startPay(${c.id})">سجّلني</button>`;
+    else act=`<button class="sun" onclick="joinFree(${c.id},this)">سجّلني</button>`;
     return `<div class="course reveal" style="--i:${i}">
-    <div class="pic">${c.image?`<img src="/uploads/${esc(c.image)}" alt="">`:''}<span class="price ${c.free?'free':''}">${c.free?'مجانية':esc(c.cost)}</span></div>
+    <div class="pic">${c.image?`<img src="/uploads/${esc(c.image)}" alt="">`:''}<span class="price free">مجانية</span></div>
     <div class="perf"></div>
     <div class="body"><h3>${esc(c.title)}</h3>
     <div class="meta">📅 ${esc(fmtDate(c.starts_at))}<br>👥 المسجلون: ${c.registered}${c.capacity?' / '+c.capacity:''}
@@ -311,23 +307,6 @@ async function joinFree(id,b){busy(b,1);try{await api(`/api/courses/${id}/join`,
 async function leave(id){if(confirm('إلغاء التسجيل؟')){try{await api(`/api/courses/${id}/join`,{method:'DELETE'});courses()}catch(x){toast(x.message)}}}
 
 function modal(html){const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="modal">${html}</div>`;document.body.appendChild(ov);ov.onclick=e=>{if(e.target===ov)ov.remove()};return ov}
-function startPay(id){
-  const c=window._courses.find(x=>x.id===id);
-  if(!settings.sham_account)return toast('لم تُضبط بيانات الدفع بعد، تواصل مع الجمعية.');
-  const ov=modal(`<h2 style="margin-top:0">التسجيل في: ${esc(c.title)}</h2>
-  <p>المبلغ المطلوب: <b>${esc(c.cost)}</b></p>
-  <div class="pay"><b>حوّل المبلغ عبر شام كاش إلى:</b><br>
-   <b class="num">${esc(settings.sham_account)}</b>${settings.sham_name?`<br>باسم: ${esc(settings.sham_name)}`:''}
-   ${settings.sham_qr?`<img src="/uploads/${esc(settings.sham_qr)}" alt="QR">`:''}
-   ${settings.sham_note?`<div class="meta">${esc(settings.sham_note)}</div>`:''}</div>
-  <p class="meta">بعد التحويل أدخل رقم العملية وأرفق صورة الإشعار. ستتم مراجعة طلبك وتصلك رسالة واتساب عند القبول.</p>
-  <form id="pf"><label>رقم عملية التحويل</label><input name="payment_ref" required>
-  <label>صورة إشعار التحويل</label><input type="file" name="proof" accept="image/*" required>
-  <div class="err" id="pe"></div><button>إرسال الطلب</button> <button type="button" class="sec" id="cx">إغلاق</button></form>`);
-  $('#cx').onclick=()=>ov.remove();
-  $('#pf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');busy(b,1);
-    try{await api(`/api/courses/${id}/pay`,{method:'POST',body:new FormData(e.target)});ov.remove();toast('وصل طلبك وسنراجعه قريبًا ✓');courses()}catch(x){$('#pe').textContent=x.message;busy(b,0)}}
-}
 function rateModal(id){
   let n=0;const c=window._courses.find(x=>x.id===id);
   const ov=modal(`<h2 style="margin-top:0">قيّم: ${esc(c.title)}</h2><div class="starpick" id="sp">${[1,2,3,4,5].map(i=>`<span data-n="${i}">★</span>`).join('')}</div>
@@ -345,15 +324,14 @@ async function admin(){
   <label>عنوان الدورة</label><input name="title" value="${esc(c.title)}" required>
   <label>الوصف</label><textarea name="description" rows="3">${esc(c.description)}</textarea>
   <div class="row"><div><label>التاريخ والوقت</label><input type="datetime-local" name="starts_at" value="${esc(c.starts_at)}"></div>
-  <div><label>التكلفة (اتركها فارغة أو اكتب «مجانية» لدورة مجانية)</label><input name="cost" value="${esc(c.cost)}" placeholder="مثال: 50 دولار"></div>
   <div><label>رابط Google Meet</label><input name="meet_link" type="url" value="${esc(c.meet_link)}" placeholder="https://meet.google.com/..."></div>
   <div><label>الحد الأقصى للمشاركين (اختياري)</label><input name="capacity" type="number" value="${esc(c.capacity)}"></div></div>
   <label>صورة الدورة</label><input type="file" name="image" accept="image/*">
   <div class="err" id="e"></div><button>${editing?'حفظ التعديل':'نشر الدورة'}</button>
   ${editing?'<button type="button" class="sec" onclick="editing=null;admin()">إلغاء</button>':''}</form></div>
   <h2>الدورات الحالية</h2>
-  <div class="card scroll"><table><tr><th>الدورة</th><th>الموعد</th><th>التكلفة</th><th>المقبولون</th><th>التقييم</th><th></th></tr>
-  ${list.map(c=>`<tr><td>${esc(c.title)}</td><td>${esc(fmtDate(c.starts_at))}</td><td>${c.free?'مجانية':esc(c.cost)}</td><td>${c.registered}</td><td>${c.rating_count?c.avg_rating+' ★ ('+c.rating_count+')':'—'}</td>
+  <div class="card scroll"><table><tr><th>الدورة</th><th>الموعد</th><th>المسجلون</th><th>التقييم</th><th></th></tr>
+  ${list.map(c=>`<tr><td>${esc(c.title)}</td><td>${esc(fmtDate(c.starts_at))}</td><td>${c.registered}</td><td>${c.rating_count?c.avg_rating+' ★ ('+c.rating_count+')':'—'}</td>
   <td style="white-space:nowrap"><a class="btn" href="#/registrants/${c.id}">المسجلون</a> <button class="sec" onclick="editing=${c.id};admin();scrollTo(0,0)">تعديل</button>
   <button class="red" onclick="delCourse(${c.id})">حذف</button></td></tr>`).join('')}</table></div>`;
   $('#f').onsubmit=async e=>{e.preventDefault();const b=new FormData(e.target);if(!b.get('image').size)b.delete('image');
@@ -361,36 +339,7 @@ async function admin(){
 }
 async function delCourse(id){if(confirm('حذف الدورة وتسجيلاتها؟')){await api('/api/admin/courses/'+id,{method:'DELETE'});admin()}}
 
-// ---------- أدمن: الطلبات ----------
-const COLS=[['full_name','الاسم'],['phone','الهاتف'],['job_title','العمل'],['years_experience','سنوات الخبرة'],['workplace','مكان العمل'],['workplace_address','عنوان العمل'],['certificates','الشهادات']];
-let payTab='pending';
-async function payments(){
-  const rows=await api('/api/admin/payments?status='+payTab);
-  const tabs=[['pending','بانتظار المراجعة'],['approved','المقبولة'],['rejected','المرفوضة']];
-  app.innerHTML=`<h2 class="reveal">طلبات الدفع</h2><div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap">
-  ${tabs.map(t=>`<button class="${t[0]===payTab?'blue':'sec'}" onclick="payTab='${t[0]}';payments()">${t[1]}</button>`).join('')}</div>`+
-  (rows.length?rows.map((r,i)=>`<div class="card reqcard reveal" style="--i:${i}"><div class="pr">
-    ${r.proof?`<a href="/uploads/${esc(r.proof)}" target="_blank"><img class="th" src="/uploads/${esc(r.proof)}" alt="إيصال"></a>`:''}
-    <div style="flex:1;min-width:220px"><b>${esc(r.full_name)}</b> — ${esc(r.phone)}<br>
-    الدورة: <b>${esc(r.course_title)}</b> (${esc(r.cost)})<br>رقم العملية: <b dir="ltr">${esc(r.payment_ref)}</b><br>
-    <span class="meta">${esc(utc(r.created_at))}</span>
-    ${r.admin_note&&r.status==='rejected'?`<br><span class="err">${esc(r.admin_note)}</span>`:''}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">
-    ${r.status!=='approved'?`<button class="blue" onclick="approve(${r.id},this)">قبول وإرسال واتساب</button>`:`<button class="wa" onclick="resendWa(${r.id})">واتساب</button>`}
-    ${r.status==='pending'?`<button class="red" onclick="reject(${r.id})">رفض</button>`:''}</div></div>
-    <details style="margin-top:10px"><summary>بيانات العضو الكاملة</summary>
-    <div class="scroll"><table>${COLS.map(c=>`<tr><th style="width:150px">${c[1]}</th><td>${esc(r[c[0]])}</td></tr>`).join('')}</table></div></details></div>`).join(''):'<div class="card">لا توجد طلبات.</div>');
-}
-async function approve(id,b){
-  busy(b,1);const w=window.open('about:blank','_blank');
-  try{const r=await api(`/api/admin/registrations/${id}/approve`,{method:'POST'});
-    if(w&&r.wa)w.location=r.wa;else if(r.wa)prompt('انسخ الرابط وافتحه لإرسال الرسالة:',r.wa);
-    confetti();await refreshMe();payments()}catch(x){if(w)w.close();toast(x.message);busy(b,0)}
-}
-async function resendWa(id){const w=window.open('about:blank','_blank');const r=await api(`/api/admin/registrations/${id}/wa`);if(w)w.location=r.wa}
-async function reject(id){const note=prompt('سبب الرفض (يراه العضو):','لم يتم العثور على التحويل');if(note===null)return;
-  await api(`/api/admin/registrations/${id}/reject`,{method:'POST',body:{note}});await refreshMe();payments()}
-
+const COLS=[['full_name','الاسم'],['phone','الهاتف'],['job_title','العمل'],['workplace','مكان العمل'],['workplace_address','عنوان العمل'],['certificates','الشهادات']];
 // ---------- أدمن: مسجلو الدورة (حضور + شهادات + تذكير) ----------
 async function registrants(id){
   const [rows,cs,rates]=await Promise.all([api(`/api/admin/courses/${id}/registrants`),api('/api/courses'),api(`/api/admin/courses/${id}/ratings`)]);
@@ -431,16 +380,14 @@ async function delMember(id){if(confirm('حذف العضو نهائيًا؟')){a
 // ---------- أدمن: إحصائيات ----------
 async function stats(){
   const s=await api('/api/admin/stats');
-  const tiles=[['الأعضاء',s.members,'#3fbf73'],['جدد (30 يومًا)',s.new30,'#2f9e5b'],['الدورات',s.courses,'#0f1512'],['تسجيلات مقبولة',s.approved,'#157a42'],['طلبات معلّقة',s.pending,'#2563eb'],['شهادات صادرة',s.certs,'#b8892f'],['متوسط التقييم',s.avg_rating||0,'#e3a92b']];
+  const tiles=[['الأعضاء',s.members,'#3fbf73'],['جدد (30 يومًا)',s.new30,'#2f9e5b'],['الدورات',s.courses,'#0f1512'],['تسجيلات مقبولة',s.approved,'#157a42'],['شهادات صادرة',s.certs,'#b8892f'],['متوسط التقييم',s.avg_rating||0,'#e3a92b']];
   const maxC=Math.max(1,...s.by_job.map(x=>x.n)), maxM=Math.max(1,...s.by_month.map(x=>x.n)), maxR=Math.max(1,...s.course_stats.map(x=>x.ok));
-  const rev=Object.entries(s.revenue).map(([u,v])=>`${v.toLocaleString('en')} ${u}`).join(' + ')||'—';
   app.innerHTML=`<h2 class="reveal">الإحصائيات</h2>
   <div class="tiles">${tiles.map((t,i)=>`<div class="tile" style="--i:${i};--c:${t[2]}"><b data-n="${t[1]}">0</b><span class="meta">${t[0]}</span></div>`).join('')}</div>
-  <div class="card reveal"><h3>الإيرادات التقديرية (المقبولون × سعر الدورة)</h3><b style="font-size:1.5rem;color:var(--ocean)">${esc(rev)}</b></div>
   <div class="row"><div class="card reveal"><h3>الأعضاء حسب العمل</h3>${s.by_job.map(c=>`<div class="bar"><span class="l">${esc(c.job_title||'—')}</span><div class="t"><i data-w="${c.n/maxC*100}"></i></div><b>${c.n}</b></div>`).join('')||'<p class="meta">لا بيانات</p>'}</div>
   <div class="card reveal"><h3>التسجيلات المقبولة شهريًا</h3><div class="cols">${s.by_month.map(m=>`<div><b>${m.n}</b><i data-h="${m.n/maxM*100}"></i><span class="meta">${m.m.slice(5)}</span></div>`).join('')||'<p class="meta">لا بيانات</p>'}</div></div></div>
-  <div class="card reveal scroll"><h3>أداء الدورات</h3><table><tr><th>الدورة</th><th>المقبولون</th><th>الحضور</th><th>معلّق</th><th>التقييم</th><th>الإيراد</th></tr>
-  ${s.course_stats.map(c=>`<tr><td>${esc(c.title)}<div class="bar" style="margin:3px 0"><div class="t" style="height:8px"><i data-w="${c.ok/maxR*100}"></i></div></div></td><td>${c.ok}</td><td>${c.att}${c.ok?` (${Math.round(c.att/c.ok*100)}%)`:''}</td><td>${c.pend}</td><td>${c.rc?c.avg+' ★':'—'}</td><td>${c.free?'مجانية':c.revenue?c.revenue.toLocaleString('en')+' '+esc(c.unit):'—'}</td></tr>`).join('')}</table></div>`;
+  <div class="card reveal scroll"><h3>أداء الدورات</h3><table><tr><th>الدورة</th><th>المسجلون</th><th>الحضور</th><th>التقييم</th></tr>
+  ${s.course_stats.map(c=>`<tr><td>${esc(c.title)}<div class="bar" style="margin:3px 0"><div class="t" style="height:8px"><i data-w="${c.ok/maxR*100}"></i></div></div></td><td>${c.ok}</td><td>${c.att}${c.ok?` (${Math.round(c.att/c.ok*100)}%)`:''}</td><td>${c.rc?c.avg+' ★':'—'}</td></tr>`).join('')}</table></div>`;
   requestAnimationFrame(()=>setTimeout(()=>{
     document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');
     document.querySelectorAll('[data-h]').forEach(e=>e.style.height=Math.max(4,e.dataset.h)+'%');
@@ -456,20 +403,15 @@ async function logs(){
 // ---------- أدمن: الإعدادات ----------
 async function settingsPage(){
   const s=await api('/api/settings');
-  app.innerHTML=`<div class="card reveal"><h2>إعدادات الدفع (شام كاش)</h2><form id="f">
-  <div class="row"><div><label>رقم / كود حساب شام كاش</label><input name="sham_account" value="${esc(s.sham_account)}" required></div>
-  <div><label>اسم صاحب الحساب</label><input name="sham_name" value="${esc(s.sham_name)}"></div></div>
-  <label>ملاحظة تظهر للعضو (اختياري)</label><input name="sham_note" value="${esc(s.sham_note)}" placeholder="مثال: اكتب اسمك في خانة الملاحظات عند التحويل">
-  <label>صورة QR الخاصة بالحساب ${s.sham_qr?'(مرفوعة، ارفع صورة جديدة للتغيير)':''}</label><input type="file" name="sham_qr" accept="image/*">
-  <label>رسالة الواتساب بعد القبول<br><span class="meta" style="font-weight:normal">المتغيرات: {name} الاسم، {course} الدورة، {date} الموعد، {link} رابط الاجتماع</span></label>
-  <textarea name="wa_template" rows="5">${esc(s.wa_template)}</textarea>
-  <label>رسالة التذكير بالدورة (نفس المتغيرات)</label><textarea name="reminder_template" rows="5">${esc(s.reminder_template)}</textarea>
-  <div id="e"></div><button>حفظ الإعدادات</button></form></div>
+  app.innerHTML=`<div class="card reveal"><h2>رسالة التذكير بالدورة (واتساب)</h2><form id="f">
+  <label>نص الرسالة<br><span class="meta" style="font-weight:normal">المتغيرات: {name} الاسم، {course} الدورة، {date} الموعد، {link} رابط الاجتماع</span></label>
+  <textarea name="reminder_template" rows="6">${esc(s.reminder_template)}</textarea>
+  <div id="e"></div><button>حفظ</button></form></div>
   <div class="card reveal"><h2>النسخ الاحتياطي</h2>
-  <p class="meta">حمّل نسخة كاملة (الأعضاء والدورات والتسجيلات والصور وإيصالات الدفع) وخزّنها على جهازك أو Google Drive بين وقت وآخر.</p>
+  <p class="meta">حمّل نسخة كاملة (الأعضاء والدورات والتسجيلات والصور) وخزّنها على جهازك أو Google Drive بين وقت وآخر.</p>
   <a class="btn sun" href="/api/admin/backup">⬇️ تنزيل نسخة احتياطية كاملة</a></div>`;
-  $('#f').onsubmit=async e=>{e.preventDefault();const b=new FormData(e.target);if(!b.get('sham_qr').size)b.delete('sham_qr');
-    try{await api('/api/admin/settings',{method:'PUT',body:b});$('#e').className='ok-t';$('#e').textContent='تم الحفظ ✓'}catch(x){$('#e').className='err';$('#e').textContent=x.message}}
+  $('#f').onsubmit=async e=>{e.preventDefault();
+    try{await api('/api/admin/settings',{method:'PUT',body:fd(e.target)});$('#e').className='ok-t';$('#e').textContent='تم الحفظ ✓'}catch(x){$('#e').className='err';$('#e').textContent=x.message}}
 }
 init();
 </script>

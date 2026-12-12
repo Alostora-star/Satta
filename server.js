@@ -10,7 +10,6 @@ const { db, DATA, REMOTE } = require('./db');
 const PORT = process.env.PORT || 3000;
 const ah = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(e => { console.error(e); if (!res.headersSent) res.status(500).json({ error: 'خطأ في الخادم' }); });
 
-const DEFAULT_WA = 'مرحبًا {name} 👋\nتم قبول تسجيلك في دورة «{course}» من جمعية مكاتب السياحة والسفر في سورية ✅\n📅 الموعد: {date}\n🔗 رابط الدورة (Google Meet):\n{link}\nنتمنى لك الفائدة.';
 const DEFAULT_REMIND = 'مرحبًا {name} 👋\nتذكير بدورة «{course}» من جمعية مكاتب السياحة والسفر في سورية.\n📅 الموعد: {date}\n🔗 رابط الدخول:\n{link}\nننتظرك!';
 const logAct = (req, action, detail = '') => db.run('INSERT INTO logs(user_id,action,detail) VALUES(?,?,?)', req.user ? req.user.id : null, action, String(detail || '').slice(0, 300));
 const getSet = async k => ((await db.get('SELECT value FROM settings WHERE key=?', k)) || {}).value || '';
@@ -75,7 +74,6 @@ function limited(ip) {
 }
 
 // ---- helpers ----
-const isFree = c => { const s = String(c || '').trim(); return !s || /^0+([.,]0+)?$/.test(s) || /مجان/.test(s); };
 function waPhone(p) {
   let d = String(p || '').replace(/[^\d]/g, '');
   if (d.startsWith('00')) d = d.slice(2);
@@ -91,21 +89,20 @@ async function regInfo(id) {
   const r = await db.get('SELECT u.full_name,c.title FROM registrations g JOIN users u ON u.id=g.user_id JOIN courses c ON c.id=g.course_id WHERE g.id=?', id);
   return r ? r.full_name + ' — ' + r.title : '#' + id;
 }
-async function waFor(regId, kind = 'wa_template') {
+async function waFor(regId, kind = 'reminder_template') {
   const r = await db.get(`SELECT u.full_name,u.phone,c.title,c.starts_at,c.meet_link FROM registrations g
     JOIN users u ON u.id=g.user_id JOIN courses c ON c.id=g.course_id WHERE g.id=?`, regId);
   if (!r) return null;
-  const tpl = (await getSet(kind)) || (kind === 'wa_template' ? DEFAULT_WA : DEFAULT_REMIND);
+  const tpl = (await getSet(kind)) || DEFAULT_REMIND;
   const text = tpl.replace(/\{name\}/g, r.full_name).replace(/\{course\}/g, r.title)
     .replace(/\{date\}/g, fmtDate(r.starts_at)).replace(/\{link\}/g, r.meet_link || 'سيصلك لاحقًا');
   return 'https://wa.me/' + waPhone(r.phone) + '?text=' + encodeURIComponent(text);
 }
 
 // ---- accounts ----
-const FIELDS = ['full_name', 'phone', 'job_title', 'years_experience', 'certificates', 'workplace', 'workplace_address'];
+const FIELDS = ['phone', 'job_title', 'certificates', 'workplace', 'workplace_address'];
 function checkAll(b) {
   for (const f of FIELDS) if (!String(b[f] ?? '').trim()) return 'يرجى تعبئة جميع الخانات، لا يمكن ترك أي خانة فارغة';
-  if (!/^\d{1,2}$/.test(String(b.years_experience).trim())) return 'عدد سنوات الخبرة يجب أن يكون رقمًا';
   if (String(b.phone).replace(/\D/g, '').length < 9) return 'رقم الهاتف غير صحيح';
   return null;
 }
@@ -117,7 +114,7 @@ app.post('/api/register', ah(async (req, res) => {
   if (bad) return res.status(400).json({ error: bad });
   if (await db.get('SELECT 1 x FROM users WHERE username=?', b.username.trim())) return res.status(400).json({ error: 'اسم المستخدم مستخدم' });
   const vals = FIELDS.map(f => String(b[f]).trim());
-  const r = await db.run(`INSERT INTO users(username,pass_hash,${FIELDS.join(',')}) VALUES(?,?,${FIELDS.map(() => '?').join(',')})`, b.username.trim(), hash(b.password), ...vals);
+  const r = await db.run(`INSERT INTO users(username,pass_hash,full_name,${FIELDS.join(',')}) VALUES(?,?,?,${FIELDS.map(() => '?').join(',')})`, b.username.trim(), hash(b.password), b.username.trim(), ...vals);
   await login(req, res, r.lastInsertRowid);
   res.json({ ok: true });
 }));
@@ -142,8 +139,7 @@ app.post('/api/logout', ah(async (req, res) => {
 }));
 
 app.get('/api/me', ah(async (req, res) => {
-  const pending = req.user && req.user.role === 'admin' ? (await db.get("SELECT COUNT(*) n FROM registrations WHERE status='pending'")).n : 0;
-  res.json({ user: pub(req.user), pending });
+  res.json({ user: pub(req.user) });
 }));
 
 app.get('/api/profile', need, (req, res) => { const { pass_hash, ...u } = req.user; res.json(u); });
@@ -162,19 +158,12 @@ app.put('/api/profile', need, ah(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// ---- settings (شام كاش) ----
+// ---- settings ----
 app.get('/api/settings', need, ah(async (req, res) => {
-  const admin = req.user.role === 'admin';
-  res.json({
-    sham_account: await getSet('sham_account'), sham_name: await getSet('sham_name'),
-    sham_note: await getSet('sham_note'), sham_qr: await getSet('sham_qr'),
-    wa_template: admin ? ((await getSet('wa_template')) || DEFAULT_WA) : undefined,
-    reminder_template: admin ? ((await getSet('reminder_template')) || DEFAULT_REMIND) : undefined
-  });
+  res.json({ reminder_template: req.user.role === 'admin' ? ((await getSet('reminder_template')) || DEFAULT_REMIND) : undefined });
 }));
-app.put('/api/admin/settings', needAdmin, upload.single('sham_qr'), ah(async (req, res) => {
-  for (const k of ['sham_account', 'sham_name', 'sham_note', 'wa_template', 'reminder_template']) if (req.body[k] != null) await setSet(k, String(req.body[k]).trim());
-  if (req.file) await setSet('sham_qr', await saveFile(req.file));
+app.put('/api/admin/settings', needAdmin, ah(async (req, res) => {
+  if (req.body.reminder_template != null) await setSet('reminder_template', String(req.body.reminder_template).trim());
   await logAct(req, 'تعديل الإعدادات');
   res.json({ ok: true });
 }));
@@ -194,7 +183,7 @@ app.get('/api/courses', need, ah(async (req, res) => {
     (SELECT COUNT(rating) FROM registrations r WHERE r.course_id=c.id) AS rating_count
     FROM courses c ORDER BY c.starts_at DESC, c.id DESC`, u, u, u, u, u);
   res.json(rows.map(c => {
-    const o = { ...c, free: isFree(c.cost) };
+    const o = { ...c };
     if (req.user.role !== 'admin' && c.my_status !== 'approved') o.meet_link = null;
     return o;
   }));
@@ -207,37 +196,20 @@ async function spotsLeft(c) {
 app.post('/api/courses/:id/join', need, ah(async (req, res) => {
   const c = await db.get('SELECT * FROM courses WHERE id=?', req.params.id);
   if (!c) return res.status(404).json({ error: 'غير موجودة' });
-  if (!isFree(c.cost)) return res.status(400).json({ error: 'هذه الدورة مدفوعة، يلزم التحويل أولًا' });
   if (!(await spotsLeft(c))) return res.status(400).json({ error: 'اكتمل العدد' });
   await db.run("INSERT OR IGNORE INTO registrations(course_id,user_id,status,approved_at) VALUES(?,?, 'approved', CURRENT_TIMESTAMP)", c.id, req.user.id);
-  res.json({ ok: true });
-}));
-app.post('/api/courses/:id/pay', need, upload.single('proof'), ah(async (req, res) => {
-  const c = await db.get('SELECT * FROM courses WHERE id=?', req.params.id);
-  if (!c) return res.status(404).json({ error: 'غير موجودة' });
-  const ref = String(req.body.payment_ref || '').trim();
-  if (!ref) return res.status(400).json({ error: 'اكتب رقم عملية التحويل' });
-  if (!req.file) return res.status(400).json({ error: 'أرفق صورة إشعار التحويل' });
-  if (!(await spotsLeft(c))) return res.status(400).json({ error: 'اكتمل العدد' });
-  const ex = await db.get('SELECT * FROM registrations WHERE course_id=? AND user_id=?', c.id, req.user.id);
-  if (ex && ex.status === 'approved') return res.status(400).json({ error: 'أنت مسجّل بالفعل' });
-  if (ex && ex.status === 'pending') return res.status(400).json({ error: 'طلبك قيد المراجعة' });
-  const f = await saveFile(req.file);
-  if (ex) await db.run("UPDATE registrations SET status='pending',payment_ref=?,proof=?,admin_note=NULL WHERE id=?", ref, f, ex.id);
-  else await db.run("INSERT INTO registrations(course_id,user_id,status,payment_ref,proof) VALUES(?,?, 'pending', ?, ?)", c.id, req.user.id, ref, f);
   res.json({ ok: true });
 }));
 app.delete('/api/courses/:id/join', need, ah(async (req, res) => {
   const c = await db.get('SELECT * FROM courses WHERE id=?', req.params.id);
   const r = await db.get('SELECT * FROM registrations WHERE course_id=? AND user_id=?', req.params.id, req.user.id);
   if (!r || !c) return res.json({ ok: true });
-  if (r.status === 'approved' && !isFree(c.cost)) return res.status(400).json({ error: 'الدورة مدفوعة، تواصل مع الجمعية لإلغاء التسجيل' });
   await db.run('DELETE FROM registrations WHERE id=?', r.id);
   res.json({ ok: true });
 }));
 
 // ---- admin: courses ----
-const courseBody = req => { const b = req.body; return [b.title, b.description, b.starts_at, b.cost, b.meet_link, b.capacity ? Number(b.capacity) : null]; };
+const courseBody = req => { const b = req.body; return [b.title, b.description, b.starts_at, null, b.meet_link, b.capacity ? Number(b.capacity) : null]; };
 app.post('/api/admin/courses', needAdmin, upload.single('image'), ah(async (req, res) => {
   if (!req.body.title) return res.status(400).json({ error: 'العنوان مطلوب' });
   const img = req.file ? await saveFile(req.file) : null;
@@ -260,7 +232,7 @@ app.delete('/api/admin/courses/:id', needAdmin, ah(async (req, res) => {
 }));
 
 const REG_SQL = `SELECT r.id AS reg_id,r.attended,r.cert_code,r.rating,u.id,u.username,u.full_name,u.phone,
-  u.job_title,u.years_experience,u.certificates,u.workplace,u.workplace_address,r.payment_ref,r.created_at AS registered_at
+  u.job_title,u.certificates,u.workplace,u.workplace_address,r.created_at AS registered_at
   FROM registrations r JOIN users u ON u.id=r.user_id WHERE r.course_id=? AND r.status='approved' ORDER BY r.created_at`;
 app.get('/api/admin/courses/:id/registrants', needAdmin, ah(async (req, res) => res.json(await db.all(REG_SQL, req.params.id))));
 const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -273,30 +245,8 @@ app.get('/api/admin/courses/:id/registrants.csv', needAdmin, ah(async (req, res)
   res.type('text/csv; charset=utf-8').attachment('registrants.csv').send(toCsv(await db.all(REG_SQL, req.params.id)));
 }));
 
-// ---- admin: طلبات الدفع ----
-app.get('/api/admin/payments', needAdmin, ah(async (req, res) => {
-  res.json(await db.all(`SELECT g.id,g.status,g.payment_ref,g.proof,g.admin_note,g.created_at,g.approved_at,
-    c.title AS course_title,c.cost,
-    u.id AS user_id,u.full_name,u.phone,u.job_title,u.years_experience,u.certificates,u.workplace,u.workplace_address
-    FROM registrations g JOIN users u ON u.id=g.user_id JOIN courses c ON c.id=g.course_id
-    WHERE g.status=? AND g.payment_ref IS NOT NULL ORDER BY g.created_at DESC`, req.query.status || 'pending'));
-}));
-app.post('/api/admin/registrations/:id/approve', needAdmin, ah(async (req, res) => {
-  const g = await db.get('SELECT * FROM registrations WHERE id=?', req.params.id);
-  if (!g) return res.status(404).json({ error: 'غير موجود' });
-  await db.run("UPDATE registrations SET status='approved',approved_by=?,approved_at=CURRENT_TIMESTAMP,admin_note=NULL WHERE id=?", req.user.id, g.id);
-  await logAct(req, 'قبول طلب دفع', await regInfo(g.id));
-  res.json({ ok: true, wa: await waFor(g.id) });
-}));
-app.get('/api/admin/registrations/:id/wa', needAdmin, ah(async (req, res) => res.json({ wa: await waFor(req.params.id) })));
-app.post('/api/admin/registrations/:id/reject', needAdmin, ah(async (req, res) => {
-  await logAct(req, 'رفض طلب دفع', await regInfo(req.params.id));
-  await db.run("UPDATE registrations SET status='rejected',admin_note=? WHERE id=?", String((req.body || {}).note || 'لم يتم التحقق من التحويل').trim(), req.params.id);
-  res.json({ ok: true });
-}));
-
 // ---- admin: members ----
-const MEMBER_COLS = 'username,full_name,phone,job_title,years_experience,certificates,workplace,workplace_address,created_at';
+const MEMBER_COLS = 'username,full_name,phone,job_title,certificates,workplace,workplace_address,created_at';
 app.get('/api/admin/members', needAdmin, ah(async (req, res) => {
   const q = '%' + (req.query.q || '') + '%';
   res.json(await db.all(`SELECT id,${MEMBER_COLS} FROM users WHERE role='member'
@@ -374,31 +324,21 @@ app.get('/api/cert/:code/qr.svg', ah(async (req, res) => {
 // ---- إحصائيات ----
 app.get('/api/admin/stats', needAdmin, ah(async (req, res) => {
   const one = (sql) => db.get(sql);
-  const [courses, members, new30, approved, pending, certs, avg, by_city, by_month] = await Promise.all([
-    db.all(`SELECT c.id,c.title,c.cost,
-      COALESCE(SUM(r.status='approved'),0) ok, COALESCE(SUM(r.status='pending'),0) pend,
+  const [courses, members, new30, approved, certs, avg, by_city, by_month] = await Promise.all([
+    db.all(`SELECT c.id,c.title,
+      COALESCE(SUM(r.status='approved'),0) ok,
       COALESCE(SUM(r.attended=1),0) att, ROUND(AVG(r.rating),1) avg, COUNT(r.rating) rc
       FROM courses c LEFT JOIN registrations r ON r.course_id=c.id GROUP BY c.id ORDER BY ok DESC`),
     one("SELECT COUNT(*) n FROM users WHERE role='member'"),
     one("SELECT COUNT(*) n FROM users WHERE role='member' AND created_at>=datetime('now','-30 days')"),
     one("SELECT COUNT(*) n FROM registrations WHERE status='approved'"),
-    one("SELECT COUNT(*) n FROM registrations WHERE status='pending'"),
     one('SELECT COUNT(*) n FROM registrations WHERE cert_code IS NOT NULL'),
     one('SELECT ROUND(AVG(rating),1) a FROM registrations WHERE rating IS NOT NULL'),
     db.all("SELECT job_title,COUNT(*) n FROM users WHERE role='member' GROUP BY job_title ORDER BY n DESC LIMIT 8"),
     db.all("SELECT strftime('%Y-%m',created_at) m,COUNT(*) n FROM registrations WHERE status='approved' GROUP BY m ORDER BY m DESC LIMIT 6")
   ]);
-  const revenue = {};
-  courses.forEach(c => {
-    c.free = isFree(c.cost);
-    const price = parseFloat(String(c.cost).replace(/,/g, '').replace(/[^\d.]/g, ''));
-    const unit = String(c.cost).replace(/[\d.,\s]/g, '') || '';
-    c.revenue = c.free || isNaN(price) ? 0 : price * c.ok;
-    c.unit = unit;
-    if (c.revenue) revenue[unit || 'وحدة'] = (revenue[unit || 'وحدة'] || 0) + c.revenue;
-  });
-  res.json({ members: members.n, new30: new30.n, courses: courses.length, approved: approved.n, pending: pending.n, certs: certs.n,
-    avg_rating: avg.a, by_job: by_city, by_month: by_month.reverse(), revenue, course_stats: courses });
+  res.json({ members: members.n, new30: new30.n, courses: courses.length, approved: approved.n, certs: certs.n,
+    avg_rating: avg.a, by_job: by_city, by_month: by_month.reverse(), course_stats: courses });
 }));
 
 // ---- سجل العمليات + النسخ الاحتياطي ----
